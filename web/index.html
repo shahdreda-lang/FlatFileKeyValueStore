@@ -4,35 +4,72 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Key-Value Store</title>
+    <title>Key-Value Store Dashboard</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <div class="container">
-        <h1>Key-Value Store</h1>
-        <p class="subtitle">Simple and Persistent Data Storage</p>
+    <div class="dashboard">
 
-        <div class="input-group">
-            <label for="key">Key</label>
-            <input type="text" id="key" placeholder="Enter key">
-        </div>
+        <header class="header">
+            <div>
+                <h1>Key-Value Store</h1>
+                <p>Persistent Data Management System</p>
+            </div>
+            <span class="status">● System Ready</span>
+        </header>
 
-        <div class="input-group">
-            <label for="value">Value</label>
-            <input type="text" id="value" placeholder="Enter value">
-        </div>
+        <section class="input-card">
+            <h2>Data Operations</h2>
 
-        <div class="buttons">
-            <button id="setBtn">SET</button>
-            <button id="getBtn">GET</button>
-            <button id="deleteBtn">DELETE</button>
-            <button id="listBtn">LIST ALL</button>
-        </div>
+            <div class="input-group">
+                <label for="key">Key</label>
+                <input type="text" id="key" placeholder="Enter key">
+            </div>
 
-        <div id="result">
-            Results will appear here...
-        </div>
+            <div class="input-group">
+                <label for="value">Value</label>
+                <input type="text" id="value" placeholder="Enter value">
+            </div>
+        </section>
+
+        <section class="operations">
+            <div class="operation-card">
+                <h3>SET</h3>
+                <p>Add or update a value</p>
+                <button id="setBtn">Save Data</button>
+            </div>
+
+            <div class="operation-card">
+                <h3>GET</h3>
+                <p>Retrieve a stored value</p>
+                <button id="getBtn">Get Data</button>
+            </div>
+
+            <div class="operation-card">
+                <h3>DELETE</h3>
+                <p>Remove a stored key</p>
+                <button id="deleteBtn">Delete Data</button>
+            </div>
+
+            <div class="operation-card">
+                <h3>LIST ALL</h3>
+                <p>View all stored records</p>
+                <button id="listBtn">View Records</button>
+            </div>
+        </section>
+
+        <section class="results-card">
+            <h2>Database Results</h2>
+            <div id="result">
+                Results will appear here...
+            </div>
+        </section>
+
+        <footer>
+            Flat File Key-Value Store | Data Management
+        </footer>
+
     </div>
 
     <script src="script.js"></script>
