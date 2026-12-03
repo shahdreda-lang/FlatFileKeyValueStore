@@ -4,17 +4,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Key Value Store</title>
+    <title>Key-Value Store</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
     <div class="container">
-        <h1>Key Value Store</h1>
-        <p>Manage your data easily</p>
+        <h1>Key-Value Store</h1>
+        <p class="subtitle">Simple and Persistent Data Storage</p>
 
-        <input type="text" id="key" placeholder="Enter Key">
-        <input type="text" id="value" placeholder="Enter Value">
+        <div class="input-group">
+            <label for="key">Key</label>
+            <input type="text" id="key" placeholder="Enter key">
+        </div>
+
+        <div class="input-group">
+            <label for="value">Value</label>
+            <input type="text" id="value" placeholder="Enter value">
+        </div>
 
         <div class="buttons">
             <button id="setBtn">SET</button>
@@ -24,7 +31,7 @@
         </div>
 
         <div id="result">
-            Results will appear here
+            Results will appear here...
         </div>
     </div>
 

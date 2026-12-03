@@ -1,3 +1,4 @@
+
 const keyInput = document.getElementById("key");
 const valueInput = document.getElementById("value");
 const result = document.getElementById("result");
@@ -13,7 +14,7 @@ document.getElementById("setBtn").addEventListener("click", async function() {
             headers: {
                 "Content-Type": "application/x-www-form-urlencoded"
             },
-            body: new URLSearchParams({ key, value })
+            body: `key=${encodeURIComponent(key)}&value=${encodeURIComponent(value)}`
         });
 
         result.textContent = await response.text();
@@ -21,6 +22,7 @@ document.getElementById("setBtn").addEventListener("click", async function() {
         result.textContent = "Server connection failed!";
     }
 });
+
 // GET
 document.getElementById("getBtn").addEventListener("click", async function() {
     const key = keyInput.value;
@@ -31,7 +33,6 @@ document.getElementById("getBtn").addEventListener("click", async function() {
         );
 
         result.textContent = await response.text();
-
     } catch (error) {
         result.textContent = "Server connection failed!";
     }
@@ -47,26 +48,22 @@ document.getElementById("deleteBtn").addEventListener("click", async function() 
             headers: {
                 "Content-Type": "application/x-www-form-urlencoded"
             },
-            body: new URLSearchParams({ key })
+            body: `key=${encodeURIComponent(key)}`
         });
 
         result.textContent = await response.text();
-
     } catch (error) {
         result.textContent = "Server connection failed!";
     }
 });
 
-// LIST ALL
+// LIST
 document.getElementById("listBtn").addEventListener("click", async function() {
-
     try {
         const response = await fetch("http://localhost:8080/list");
 
-        result.innerText = await response.text();
-
+        result.textContent = await response.text();
     } catch (error) {
         result.textContent = "Server connection failed!";
     }
-
 });

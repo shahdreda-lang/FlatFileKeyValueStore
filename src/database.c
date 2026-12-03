@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <errno.h>
 #include <string.h>
 #include "database.h"
 
@@ -27,12 +28,19 @@ int store_save(const KeyValueStore *store) {
     }
 
     for (size_t i = 0; i < store->count; i++) {
-        fprintf(file, "%s\t%s\n",
-                store->records[i].key,
-                store->records[i].value);
+        if (fprintf(file, "%s\t%s\n",
+                    store->records[i].key,
+                    store->records[i].value) < 0) {
+
+            fclose(file);
+            return 0;
+        }
     }
 
-    fclose(file);
+    if (fclose(file) != 0) {
+        return 0;
+    }
+
     return 1;
 }
 
@@ -42,16 +50,26 @@ int store_load(KeyValueStore *store) {
         return 0;
     }
 
+    errno = 0;
     FILE *file = fopen(store->filename, "r");
 
     if (file == NULL) {
+
+        /* Create the file only if it does not exist */
+        if (errno != ENOENT) {
+            return 0;
+        }
+
         file = fopen(store->filename, "w");
 
         if (file == NULL) {
             return 0;
         }
 
-        fclose(file);
+        if (fclose(file) != 0) {
+            return 0;
+        }
+
         store->count = 0;
         return 1;
     }
@@ -61,23 +79,41 @@ int store_load(KeyValueStore *store) {
     char line[MAX_KEY_LEN + MAX_VALUE_LEN + 3];
 
     while (fgets(line, sizeof(line), file) != NULL) {
+
         line[strcspn(line, "\r\n")] = '\0';
 
         char *separator = strchr(line, '\t');
 
+        /* Skip malformed records */
         if (separator == NULL) {
             continue;
         }
 
         *separator = '\0';
-
         char *key = line;
         char *value = separator + 1;
 
-        store_set(store, key, value);
+        /* Skip records with empty keys */
+        if (key[0] == '\0') {
+            continue;
+        }
+
+        if (!store_set(store, key, value)) {
+            fclose(file);
+            return 0;
+        }
     }
 
-    fclose(file);
+    /* Check for reading errors */
+    int read_error = ferror(file);
+
+    /* Check for closing errors */
+    int close_error = fclose(file);
+
+    if (read_error || close_error != 0) {
+        return 0;
+    }
+
     return 1;
 }
 
