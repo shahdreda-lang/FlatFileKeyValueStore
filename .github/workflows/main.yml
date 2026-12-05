@@ -36,3 +36,9 @@ jobs:
       - name: Build web server
         shell: msys2 {0}
         run: gcc -std=c11 -Wall -Wextra -I include src/server.c src/database.c -o server.exe -lws2_32
+
+      - name: Upload server executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-executable
+          path: server.exe
