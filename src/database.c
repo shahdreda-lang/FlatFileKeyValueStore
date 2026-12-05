@@ -1,3 +1,4 @@
+
 #include <stdio.h>
 #include <errno.h>
 #include <string.h>
@@ -5,20 +6,43 @@
 
 /* Initialize the database */
 void store_init(KeyValueStore *store, const char *filename) {
-    if (store == NULL || filename == NULL) {
+    if (store == NULL) {
         return;
     }
 
-    strncpy(store->filename, filename, MAX_FILENAME_LEN - 1);
-    store->filename[MAX_FILENAME_LEN - 1] = '\0';
-
+    store->filename[0] = '\0';
     store->count = 0;
+
+    if (filename == NULL || filename[0] == '\0') {
+        return;
+    }
+
+    size_t filename_length = strlen(filename);
+
+    if (filename_length >= MAX_FILENAME_LEN) {
+        return;
+    }
+
+    strcpy(store->filename, filename);
 }
 
 /* Save database to file */
 int store_save(const KeyValueStore *store) {
-    if (store == NULL) {
+    if (store == NULL || store->filename[0] == '\0' ||
+        store->count > MAX_RECORDS) {
         return 0;
+    }
+
+    /* Validate all records before opening the file */
+    for (size_t i = 0; i < store->count; i++) {
+        const char *key = store->records[i].key;
+        const char *value = store->records[i].value;
+
+        if (key[0] == '\0' ||
+            strpbrk(key, "\t\r\n") != NULL ||
+            strpbrk(value, "\t\r\n") != NULL) {
+            return 0;
+        }
     }
 
     FILE *file = fopen(store->filename, "w");
@@ -31,7 +55,6 @@ int store_save(const KeyValueStore *store) {
         if (fprintf(file, "%s\t%s\n",
                     store->records[i].key,
                     store->records[i].value) < 0) {
-
             fclose(file);
             return 0;
         }
@@ -46,7 +69,7 @@ int store_save(const KeyValueStore *store) {
 
 /* Load database from file */
 int store_load(KeyValueStore *store) {
-    if (store == NULL) {
+    if (store == NULL || store->filename[0] == '\0') {
         return 0;
     }
 
@@ -54,8 +77,6 @@ int store_load(KeyValueStore *store) {
     FILE *file = fopen(store->filename, "r");
 
     if (file == NULL) {
-
-        /* Create the file only if it does not exist */
         if (errno != ENOENT) {
             return 0;
         }
@@ -79,6 +100,21 @@ int store_load(KeyValueStore *store) {
     char line[MAX_KEY_LEN + MAX_VALUE_LEN + 3];
 
     while (fgets(line, sizeof(line), file) != NULL) {
+        size_t line_length = strlen(line);
+
+        /* Skip incomplete lines that exceed the buffer size */
+        if (line_length > 0 &&
+            line[line_length - 1] != '\n' &&
+            !feof(file)) {
+
+            int ch;
+
+            while ((ch = fgetc(file)) != '\n' && ch != EOF) {
+                /* Discard the remaining part of the line */
+            }
+
+            continue;
+        }
 
         line[strcspn(line, "\r\n")] = '\0';
 
@@ -90,6 +126,7 @@ int store_load(KeyValueStore *store) {
         }
 
         *separator = '\0';
+
         char *key = line;
         char *value = separator + 1;
 
@@ -104,10 +141,7 @@ int store_load(KeyValueStore *store) {
         }
     }
 
-    /* Check for reading errors */
     int read_error = ferror(file);
-
-    /* Check for closing errors */
     int close_error = fclose(file);
 
     if (read_error || close_error != 0) {
@@ -179,13 +213,11 @@ int store_delete(KeyValueStore *store, const char *key) {
 
     for (size_t i = 0; i < store->count; i++) {
         if (strcmp(store->records[i].key, key) == 0) {
-
             for (size_t j = i; j < store->count - 1; j++) {
                 store->records[j] = store->records[j + 1];
             }
 
             store->count--;
-
             return 1;
         }
     }
