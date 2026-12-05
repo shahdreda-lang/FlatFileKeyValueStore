@@ -1,0 +1,38 @@
+
+name: Build and Test Project
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSYS2 and GCC
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: mingw-w64-ucrt-x86_64-gcc
+
+      - name: Build main program
+        shell: msys2 {0}
+        run: gcc -std=c11 -Wall -Wextra -I include src/main.c src/database.c -o key_value_store.exe
+
+      - name: Build and run tests
+        shell: msys2 {0}
+        run: |
+          gcc -std=c11 -Wall -Wextra -I include tests/test.c src/database.c -o test.exe
+          ./test.exe
+
+      - name: Build web server
+        shell: msys2 {0}
+        run: gcc -std=c11 -Wall -Wextra -I include src/server.c src/database.c -o server.exe -lws2_32
