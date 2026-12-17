@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <errno.h>
 #include <string.h>
+#include <stdlib.h>
 #include "database.h"
 
 /* Initialize the database */
@@ -237,4 +238,51 @@ void store_list(const KeyValueStore *store) {
                store->records[i].key,
                store->records[i].value);
     }
+}
+
+/* Compare records by key */
+static int compare_records_by_key(const void *a, const void *b) {
+    const Record *record_a = (const Record *)a;
+    const Record *record_b = (const Record *)b;
+
+    return strcmp(record_a->key, record_b->key);
+}
+
+/* Sort records by key */
+void store_sort_by_key(KeyValueStore *store) {
+    if (store == NULL || store->count > MAX_RECORDS) {
+        return;
+    }
+
+    qsort(store->records, store->count,
+          sizeof(Record), compare_records_by_key);
+}
+
+/* Binary Search for a key */
+int store_binary_search(const KeyValueStore *store, const char *key) {
+    if (store == NULL || key == NULL ||
+        store->count > MAX_RECORDS) {
+        return -1;
+    }
+
+    int low = 0;
+    int high = (int)store->count - 1;
+
+    while (low <= high) {
+        int mid = low + (high - low) / 2;
+
+        int result = strcmp(store->records[mid].key, key);
+
+        if (result == 0) {
+            return mid;
+        }
+
+        if (result < 0) {
+            low = mid + 1;
+        } else {
+            high = mid - 1;
+        }
+    }
+
+    return -1;
 }
