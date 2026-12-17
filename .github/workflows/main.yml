@@ -3,7 +3,7 @@ name: Build and Test Project
 
 on:
   push:
-    branches: [main]
+    branches: [main, bonus-search]
   pull_request:
     branches: [main]
   workflow_dispatch:

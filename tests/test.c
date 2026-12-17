@@ -160,6 +160,23 @@ store_init(db6, "data/no_such_directory/test.txt");
 assert(!store_save(db6));
 
 free(db6);
+    /* Test Binary Search */
+    assert(store_set(db, "banana", "yellow"));
+    assert(store_set(db, "apple", "red"));
+    assert(store_set(db, "orange", "orange"));
+
+    /* Binary Search requires sorted records */
+    store_sort_by_key(db);
+
+    int index = store_binary_search(db, "apple");
+    assert(index != -1);
+    assert(strcmp(db->records[index].value, "red") == 0);
+
+    /* Test Binary Search with missing key */
+    assert(store_binary_search(db, "grape") == -1);
+
+    /* Test Binary Search with NULL */
+    assert(store_binary_search(db, NULL) == -1);
     printf("All tests passed successfully!\n");
 
     free(db);

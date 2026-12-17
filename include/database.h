@@ -33,4 +33,8 @@ int store_delete(KeyValueStore *store, const char *key);
 
 void store_list(const KeyValueStore *store);
 
+int store_binary_search(const KeyValueStore *store, const char *key);
+
+void store_sort_by_key(KeyValueStore *store);
+
 #endif
